@@ -51,7 +51,6 @@ class CitrusClassifier:
         if self.dataset is None:
             raise ValueError("Dataset belum dimuat. Panggil load_data() terlebih dahulu.")
 
-        # Encoding: 'orange' -> 0, 'grapefruit' -> 1
         y = self.label_encoder.fit_transform(self.dataset['name'])
         X = self.dataset.drop(columns=['name'])
 
@@ -108,8 +107,10 @@ class CitrusClassifier:
         if any(v is None for v in [self.X_train]):
             raise ValueError("Model belum dilatih!")
             
-        # Konversi input dictionary ke DataFrame
-        df_input = pd.DataFrame([input_data])
+        features = self.scaler.feature_names_in_
+        if set(input_data) != set(features):
+            raise ValueError(f"Fitur harus sesuai dengan data latih: {', '.join(features)}")
+        df_input = pd.DataFrame([input_data], columns=features)
         
         # Scale data input menggunakan scaler yang sudah di-fit saat training
         scaled_input = self.scaler.transform(df_input)
